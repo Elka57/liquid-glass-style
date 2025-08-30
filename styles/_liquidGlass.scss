@@ -1,0 +1,50 @@
+@use 'sass:list';
+
+@mixin liquidGlass(
+  $blur: 3px,
+  $tint: rgba(255,255,255,0.25),
+  $shine-shadow: (
+    inset 2px 2px 1px rgba(255,255,255,0.5),
+    inset -1px -1px 1px rgba(255,255,255,0.5)
+  ),
+  $padding: 1rem 2rem,
+  $min-w: 10px,
+  $min-h: 3rem,
+  $radius: 20px
+) {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: $padding;
+  min-width: $min-w;
+  min-height: $min-h;
+  border-radius: $radius;
+  overflow: hidden;
+  box-shadow: 0 6px 6px rgba(0,0,0,0.2), 0 0 20px rgba(0,0,0,0.1);
+  transition: all .4s cubic-bezier(.175,.885,.32,2.2);
+
+  &::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    backdrop-filter: blur($blur);
+    filter: url(#glass-distortion);
+    z-index: 0;
+  }
+
+  &::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: $tint;
+    box-shadow: list.nth($shine-shadow, 1),
+                list.nth($shine-shadow, 2);
+    z-index: 1;
+  }
+
+  > * {
+    position: relative;
+    z-index: 2;
+  }
+}

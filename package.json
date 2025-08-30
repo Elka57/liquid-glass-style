@@ -1,0 +1,21 @@
+{
+  "name": "liquid-glass",
+  "version": "1.0.0",
+  "description": "React-компонент LiquidGlassStyle с эффектом стеклянной панели",
+  "main": "index.js",
+  "module": "index.js",
+  "author": "Анна Михалева",
+  "license": "MIT",
+  "dependencies": {
+    "react": "^18.2.0"
+  },
+  "devDependencies": {
+    "sass": "^1.69.0"
+  },
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview",
+    "deploy": "npm run build && gh-pages -d dist"
+  }
+}
