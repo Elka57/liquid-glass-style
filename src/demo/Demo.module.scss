@@ -1,0 +1,47 @@
+.page {
+  min-height: 200vh;
+  padding: 4rem 2rem;
+  background: -webkit-linear-gradient(90deg, #4ee0d9,#7bbdff,#eb87ba);/* Chrome 10-25, Safari 5.1-6 */                          background: linear-gradient(90deg, #4ee0d9,#7bbdff,#eb87ba);/* W3C, IE 10+/ Edge, Firefox 16+, Chrome 26+, Opera 12+, Safari 7+ */                                             
+  font-family: 'Segoe UI', sans-serif;
+  color: white;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-start;
+  align-items: center;
+}
+
+.title {
+  text-align: center;
+  font-size: 2.5rem;
+  margin-bottom: 5rem;
+  position: fixed;
+  top: 10px;
+}
+
+.exampleBox {
+  width: 320px;
+  height: 160px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.2rem;
+  text-align: center;
+  padding-bottom: 30px;
+  margin-bottom: 30px;
+  z-index: 600;
+  color: #96372e;
+}
+
+
+.fixedPicture {
+  position: fixed;
+  top: 120px; // задаем координаты
+  z-index: 500;
+
+  img {
+    width: 600px;
+    height: 600px;
+    object-fit: cover; 
+    border-radius: 30px;
+  }
+}

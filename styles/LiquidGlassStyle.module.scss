@@ -1,0 +1,244 @@
+:root {
+  --lg-radius: 20px;
+  --lg-bg: rgba(255, 255, 255, 0.10);
+  --lg-stroke: rgba(255, 255, 255, 0.45);
+  --lg-shadow: rgba(16, 18, 27, 0.24);
+}
+
+.card {
+  position: relative;
+  border-radius: var(--lg-radius);
+  overflow: clip;
+  box-shadow: 0 10px 30px var(--lg-shadow), inset 0 1px 0 rgba(255,255,255,0.35);
+  isolation: isolate;
+  background: rgba(255,255,255,0.001); /* микро-альфа — стабилизирует backdrop */
+}
+
+/* Общие слои */
+.refract, .tint, .specular, .sheen, .content { position: absolute; inset: 0; }
+.refract { z-index: 1; pointer-events: none; filter: none; color-interpolation-filters: sRGB; }
+/* Универсальный ободок преломления — для всех типов */
+/* Универсальный ободок преломления — border + mask (надежнее, чем padding) */
+.edgeRing {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  border-radius: inherit;
+
+  /* Толщина ободка ТУТ: 12–14px — подберите под вкус */
+  border: 12px solid transparent;
+  box-sizing: border-box;
+
+  /* Реальный преломляющий слой */
+  background: rgba(255,255,255,0.02); /* микро‑альфа включает backdrop */
+  backdrop-filter: blur(8px) saturate(180%) contrast(112%);
+  -webkit-backdrop-filter: blur(8px) saturate(180%) contrast(112%);
+
+  /* Маска-рамка (без “глаза”), работает в Chrome/Safari/Firefox */
+  /* Делаем дырку в центре: content-box минус весь прямоугольник */
+  -webkit-mask: 
+    linear-gradient(#000 0 0) content-box, 
+    linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;   /* Chrome/Safari */
+  mask: 
+    linear-gradient(#000 0 0) content-box, 
+    linear-gradient(#000 0 0);
+  mask-composite: exclude;       /* Firefox */
+}
+
+/* Вспомогательный контур, чтобы край читался на любом фоне (не обязателен) */
+.edgeRing::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  box-sizing: border-box;
+  border: inherit; /* тот же размер, что у ободка */
+  box-shadow:
+    inset 0 0 0 1px rgba(255,255,255,0.25),
+    inset 0 12px 20px rgba(0,0,0,0.06),
+    inset 0 -10px 18px rgba(0,0,0,0.05);
+}
+
+.tint    { z-index: 3; background: var(--lg-bg); pointer-events: none; }
+.specular{
+  z-index: 4; border-radius: inherit; pointer-events: none;
+  box-shadow:
+    inset 0 0 0 1px var(--lg-stroke),
+    inset 0 20px 40px rgba(255,255,255,0.08),
+    inset 0 -10px 30px rgba(0,0,0,0.06);
+}
+.sheen {
+  z-index: 5; pointer-events: none; mix-blend-mode: screen; opacity: 0.72;
+  background: linear-gradient(135deg,
+    rgba(255,255,255,0.38) 0%,
+    rgba(255,255,255,0.16) 26%,
+    rgba(255,255,255,0.06) 42%,
+    rgba(255,255,255,0.00) 52%,
+    rgba(255,255,255,0.08) 78%,
+    rgba(255,255,255,0.28) 100%);
+}
+.content { position: relative; z-index: 6; display: flex; align-items: center; justify-content: center; padding: 14px 20px; }
+
+
+
+/* Варианты */
+.shine {
+  /* яркий, молочный, лёгкая рябь */
+  backdrop-filter: blur(1px) saturate(190%) contrast(112%);
+  -webkit-backdrop-filter: blur(1px) saturate(190%) contrast(112%);
+  .refract { filter: url(#lg-liquid-ui); }
+  .tint { background: rgba(255,255,255,0.12); }
+  .specular {
+    box-shadow:
+      inset 0 0 0 1px rgba(255,255,255,0.60),
+      inset 0 20px 44px rgba(255,255,255,0.14),
+      inset 0 -12px 30px rgba(0,0,0,0.08);
+  }
+}
+
+.blur {
+  /* мягче, чем shine */
+  backdrop-filter: blur(8px) saturate(175%) contrast(110%);
+  -webkit-backdrop-filter: blur(8px) saturate(175%) contrast(110%);
+  .refract { filter: url(#lg-liquid-container); }
+  .tint { background: rgba(255,255,255,0.10); }
+  .specular {
+    box-shadow:
+      inset 0 0 0 1px rgba(255,255,255,0.42),
+      inset 0 18px 36px rgba(255,255,255,0.10),
+      inset 0 -12px 28px rgba(0,0,0,0.07);
+  }
+}
+
+.transparent {
+  /* центр почти чистый, чуть молочности и ряби */
+  backdrop-filter: saturate(160%) contrast(108%);
+  -webkit-backdrop-filter: saturate(160%) contrast(108%);
+  .refract { filter: url(#lg-liquid-ui); } /* можно заменить на edge-вариант, см. ниже */
+  .tint { background: rgba(255,255,255,0.06); }
+  .sheen { display: none; }
+}
+
+.shine .refract,
+.blur .refract,
+.transparent .refract {
+  mask: linear-gradient(#000 0 0) padding-box, linear-gradient(#000 0 0);
+  mask-composite: exclude;
+  -webkit-mask: linear-gradient(#000 0 0) padding-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  padding: 10px; /* на 2–4px тоньше, чем у edgeRing, чтобы слои не спорили */
+}
+
+
+/* Интенсивность по вариантам (необязательно, но приятно) */
+.shine .edgeRing {
+  backdrop-filter: blur(9px) saturate(190%) contrast(115%);
+  -webkit-backdrop-filter: blur(9px) saturate(190%) contrast(115%);
+}
+.blur .edgeRing {
+  backdrop-filter: blur(7px) saturate(175%) contrast(112%);
+  -webkit-backdrop-filter: blur(7px) saturate(175%) contrast(112%);
+}
+.transparent .edgeRing {
+  backdrop-filter: blur(6px) saturate(170%) contrast(110%);
+  -webkit-backdrop-filter: blur(6px) saturate(170%) contrast(110%);
+}
+
+/* В КОНЦЕ файла, после всех .shine/.blur/.transparent */
+.card.shine .edgeRing,
+.card.blur .edgeRing,
+.card.transparent .edgeRing {
+  z-index: 2;
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  display: block; /* явный layout */
+  box-sizing: border-box;
+
+  /* Толщина ободка */
+  border: 12px solid transparent;
+
+  /* Backdrop — усилим, чтобы было видно */
+  background: rgba(255,255,255,0.03);
+  backdrop-filter: blur(9px) saturate(185%) contrast(115%);
+  -webkit-backdrop-filter: blur(9px) saturate(185%) contrast(115%);
+
+  /* Маска-рамка: content-box + xor/exclude */
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0) !important;
+  -webkit-mask-composite: xor !important;
+  mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0) !important;
+  mask-composite: exclude !important;
+}
+
+/* Для быстрой проверки — сделать ещё толще на время отладки */
+.card.shine .edgeRing { border-width: 16px; }
+
+/* 1) Сам ободок (оставь border+mask, как наладили) */
+.card .edgeRing {
+  z-index: 2;
+  border: 12px solid transparent;
+  box-sizing: border-box;
+  border-radius: inherit;
+
+  background: rgba(255,255,255,0.03);
+  backdrop-filter: blur(8px) saturate(180%) contrast(112%);
+  -webkit-backdrop-filter: blur(8px) saturate(180%) contrast(112%);
+
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  mask-composite: exclude;
+}
+
+/* 2) Внутренняя тень по кромке — усиливает “толщину” стекла */
+.card .edgeRing::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  box-sizing: border-box;
+  border: inherit; /* такой же размер, как у ободка */
+  /* мягкая внутренняя тень вниз и по бокам */
+  box-shadow:
+    inset 0 10px 18px rgba(0,0,0,0.08),
+    inset 0 -10px 18px rgba(0,0,0,0.06),
+    inset 0 0 0 1px rgba(255,255,255,0.20);
+}
+
+/* 3) Узкая светлая кайма сверху-сбоку — имитация преломлённого блика (аберрация) */
+.card .edgeRing::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  box-sizing: border-box;
+  border: inherit;
+  /* тонкий диагональный highlight по кромке */
+  background:
+    linear-gradient(135deg,
+      rgba(255,255,255,0.30) 0%,
+      rgba(255,255,255,0.12) 25%,
+      rgba(255,255,255,0.00) 50%) content-box;
+  -webkit-mask: linear-gradient(#000 0 0) content-box;
+  mask: linear-gradient(#000 0 0) content-box;
+  opacity: 0.8;
+}
+
+/* 4) Рябь только по кромке — “ломает” фон локально */
+.card .refract {
+  z-index: 1;
+  color-interpolation-filters: sRGB;
+  /* маска-ободок чуть тоньше, чем у edgeRing */
+  box-sizing: border-box;
+  border: 10px solid transparent; /* на 2px тоньше ободка */
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  mask-composite: exclude;
+}
+
