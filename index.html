@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="ru">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>LiquidGlass Demo</title>
+    <svg width="0" height="0" style="position:absolute">
+      <!-- мелкая рябь для UI-элементов -->
+      <filter id="lg-liquid-ui" primitiveUnits="objectBoundingBox" x="0" y="0" width="1" height="1">
+        <feTurbulence type="fractalNoise" baseFrequency="0.018 0.022" numOctaves="1" seed="7" result="turb">
+          <animate attributeName="baseFrequency" dur="24s" values="0.018 0.022; 0.016 0.020; 0.018 0.022" repeatCount="indefinite"/>
+        </feTurbulence>
+        <feGaussianBlur in="turb" stdDeviation="0.010" result="turb-blur"/>
+        <feColorMatrix in="turb-blur" type="saturate" values="0" result="turb-gray"/>
+        <feDisplacementMap in="SourceGraphic" in2="turb-gray" scale="2" xChannelSelector="R" yChannelSelector="G"/>
+      </filter>
+
+      <!-- более крупные волны для контейнеров -->
+      <filter id="lg-liquid-container" x="-12%" y="-12%" width="124%" height="124%">
+        <feTurbulence type="fractalNoise" baseFrequency="0.008 0.009" numOctaves="2" seed="42" result="turb">
+          <animate attributeName="baseFrequency" dur="28s" values="0.008 0.009; 0.007 0.008; 0.008 0.009" repeatCount="indefinite"/>
+        </feTurbulence>
+        <feGaussianBlur in="turb" stdDeviation="0.6" result="turb-blur"/>
+        <feColorMatrix in="turb-blur" type="saturate" values="0" result="turb-gray"/>
+        <feDisplacementMap in="SourceGraphic" in2="turb-gray" scale="10" xChannelSelector="R" yChannelSelector="G"/>
+      </filter>
+  </svg>
+  <script type="module" crossorigin src="/liquid-glass-style/assets/index-c13QnX31.js"></script>
+  <link rel="stylesheet" crossorigin href="/liquid-glass-style/assets/index-BIgEtOtH.css">
+</head>
+<style>
+  body {
+    padding: 0;
+    margin: 0;
+  }
+</style>
+  <body>
+    <div id="root"></div>
+  </body>
+</html>
